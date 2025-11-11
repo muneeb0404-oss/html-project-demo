@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>CRUD Application Example</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 40px;}
+    h2 { color: #28527a; }
+    table { border-collapse: collapse; width: 60%; margin-top: 20px;}
+    th, td { border: 1px solid #bbb; padding: 8px;}
+    th { background-color: #e5e5e5; }
+    input[type="text"] { width: 150px; padding: 4px;}
+    button { margin: 2px; }
+    .form-row { margin-bottom: 10px; }
+  </style>
+</head>
+<body>
+  <h2>CRUD Application</h2>
+  <div id="formDiv" class="form-row">
+    <input type="text" id="nameInput" placeholder="Enter Name" />
+    <input type="text" id="emailInput" placeholder="Enter Email" />
+    <button onclick="addRecord()">Create</button>
+    <button id="updateBtn" style="display:none;" onclick="updateRecord()">Update</button>
+  </div>
+  <table id="dataTable">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+</body>
+<script>
+// Data Structure to hold records
+let dataArr = [];
+let editIndex = null;
+
+// Function to display records (Read)
+function displayData() {
+  const tbody = document.querySelector("#dataTable tbody");
+  tbody.innerHTML = "";
+  dataArr.forEach((item, index) => {
+    tbody.innerHTML += `
+      <tr>
+        <td>${item.name}</td>
+        <td>${item.email}</td>
+        <td>
+          <button onclick="editRecord(${index})">Edit</button>
+          <button onclick="deleteRecord(${index})">Delete</button>
+        </td>
+      </tr>
+    `;
+  });
+}
+
+// Create
+function addRecord() {
+  const name = document.getElementById("nameInput").value.trim();
+  const email = document.getElementById("emailInput").value.trim();
+  if (!name || !email) { alert("Please fill both fields."); return; }
+  dataArr.push({ name, email });
+  displayData();
+  clearForm();
+}
+
+// Edit: Prepare for Update
+function editRecord(idx) {
+  document.getElementById("nameInput").value = dataArr[idx].name;
+  document.getElementById("emailInput").value = dataArr[idx].email;
+  document.getElementById("updateBtn").style.display = "inline";
+  editIndex = idx;
+}
+
+// Update
+function updateRecord() {
+  const name = document.getElementById("nameInput").value.trim();
+  const email = document.getElementById("emailInput").value.trim();
+  if (!name || !email) { alert("Please fill both fields."); return; }
+  dataArr[editIndex] = { name, email };
+  displayData();
+  clearForm();
+  document.getElementById("updateBtn").style.display = "none";
+  editIndex = null;
+}
+
+// Delete
+function deleteRecord(idx) {
+  if (confirm("Are you sure you want to delete this record?")) {
+    dataArr.splice(idx, 1);
+    displayData();
+  }
+}
+
+// Utility: Clear form
+function clearForm() {
+  document.getElementById("nameInput").value = "";
+  document.getElementById("emailInput").value = "";
+}
+
+displayData(); // Initial display
+</script>
+</html>
+
